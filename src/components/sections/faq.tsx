@@ -36,7 +36,7 @@ const FAQ_ITEMS: readonly { question: string; answer: string }[] = [
   },
   {
     question: "Como ter certeza de que estou falando com o Marcio Soares?",
-    answer: `O contato oficial que aparece neste site é o WhatsApp (71) 99134-5892${
+    answer: `O contato oficial que aparece neste site é o WhatsApp (71) 98819-1956${
       CONTACT_EMAIL ? ` e o e-mail ${CONTACT_EMAIL}` : ""
     }. Use sempre os botões do site ou confira se o número da conversa é esse.`,
   },

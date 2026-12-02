@@ -31,7 +31,7 @@ export async function GET(_request: Request, { params }: RouteContext): Promise<
   return new Response(new Uint8Array(buffer), {
     headers: {
       "Content-Type": CONTENT_TYPES[extension],
-      "Cache-Control": isPublic ? "public, max-age=31536000, immutable" : "private, no-store",
+            "Cache-Control": isPublic ? "public, max-age=31536000, s-maxage=86400, immutable" : "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },
   });

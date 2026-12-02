@@ -1,13 +1,49 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { deleteImageAction, moveImageAction, setCoverAction } from "@/app/admin/actions";
-import { PhotoLightbox } from "@/components/photo-lightbox";
 import type { VehicleImage } from "@/lib/vehicles";
+
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+const SKIP_RESIZE_BYTES = 1_500_000;
+const MAX_SIDE = 2000;
 
 const smallButton =
   "rounded-md border border-line bg-white px-2 py-1 text-xs font-semibold text-navy transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40";
+
+async function prepareImage(file: File): Promise<File> {
+  if (file.size <= SKIP_RESIZE_BYTES) return file;
+
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (!context) {
+      bitmap.close();
+      return file;
+    }
+
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, width, height);
+    context.drawImage(bitmap, 0, 0, width, height);
+    bitmap.close();
+
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+    if (!blob || blob.size >= file.size) return file;
+
+    return new File([blob], `${file.name.replace(/\.[^.]+$/, "")}.jpg`, { type: "image/jpeg" });
+  } catch {
+    return file;
+  }
+}
 
 function ImageAction({
   action,
@@ -47,7 +83,6 @@ export function ImageManager({ vehicleId, images }: { vehicleId: string; images:
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
   const [failures, setFailures] = useState<string[]>([]);
-  const [viewer, setViewer] = useState<number | null>(null);
 
   async function uploadFiles(files: File[]) {
     setBusy(true);
@@ -55,17 +90,25 @@ export function ImageManager({ vehicleId, images }: { vehicleId: string; images:
     const problems: string[] = [];
 
     for (let index = 0; index < files.length; index += 1) {
+      const original = files[index];
       setProgress(`Enviando ${index + 1} de ${files.length}...`);
+
+      const prepared = await prepareImage(original);
+      if (prepared.size > MAX_UPLOAD_BYTES) {
+        problems.push(`${original.name}: foto grande demais, mesmo depois de reduzir (máximo de 4 MB).`);
+        continue;
+      }
+
       const body = new FormData();
-      body.append("file", files[index]);
+      body.append("file", prepared);
       try {
         const response = await fetch(`/api/admin/vehicles/${vehicleId}/images`, { method: "POST", body });
         if (!response.ok) {
           const data = (await response.json().catch(() => ({}))) as { error?: string };
-          problems.push(`${files[index].name}: ${data.error ?? "falha no envio"}`);
+          problems.push(`${original.name}: ${data.error ?? "falha no envio"}`);
         }
       } catch {
-        problems.push(`${files[index].name}: sem conexão`);
+        problems.push(`${original.name}: sem conexão`);
       }
     }
 
@@ -80,8 +123,8 @@ export function ImageManager({ vehicleId, images }: { vehicleId: string; images:
     <section className="rounded-2xl border border-line bg-white p-6 sm:p-7">
       <h2 className="font-display text-lg font-bold text-navy">Fotos</h2>
       <p className="mt-1 text-sm text-muted">
-        Escolha várias fotos de uma vez. JPG, PNG ou WebP, até 10 MB cada, no máximo 20 por veículo. A primeira foto
-        enviada vira a capa. Clique em uma foto para ver em tela cheia.
+        JPG, PNG ou WebP. Fotos grandes são reduzidas automaticamente. No máximo 20 fotos. A primeira foto enviada
+        vira a capa.
       </p>
 
       <div className="mt-5">
@@ -122,22 +165,10 @@ export function ImageManager({ vehicleId, images }: { vehicleId: string; images:
         <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {images.map((image, index) => (
             <li key={image.id} className="overflow-hidden rounded-xl border border-line">
-              <div className="group relative aspect-[4/3] bg-surface">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={image.url}
-                  alt={`Foto ${index + 1}`}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:transition-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setViewer(index)}
-                  aria-label={`Ver foto ${index + 1} em tela cheia`}
-                  className="absolute inset-0 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-brand"
-                />
+              <div className="relative aspect-[4/3] bg-surface">
+                <Image src={image.url} alt={`Foto ${index + 1}`} fill sizes="220px" unoptimized className="object-cover" />
                 {image.isCover ? (
-                  <span className="pointer-events-none absolute left-2 top-2 rounded-full bg-navy px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
+                  <span className="absolute left-2 top-2 rounded-full bg-navy px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
                     Capa
                   </span>
                 ) : null}
@@ -154,15 +185,6 @@ export function ImageManager({ vehicleId, images }: { vehicleId: string; images:
           ))}
         </ul>
       )}
-
-      {viewer !== null ? (
-        <PhotoLightbox
-          images={images.map((image, position) => ({ url: image.url, alt: `Foto ${position + 1}` }))}
-          startIndex={viewer}
-          onClose={() => setViewer(null)}
-          unoptimized
-        />
-      ) : null}
     </section>
   );
 }

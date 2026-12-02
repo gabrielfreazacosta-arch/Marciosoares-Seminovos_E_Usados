@@ -41,7 +41,7 @@ export async function POST(request: Request, { params }: RouteContext): Promise<
 
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return fail("Nenhum arquivo recebido.", 400);
-  if (file.size > MAX_IMAGE_BYTES) return fail("A foto passa de 10 MB.", 413);
+    if (file.size > MAX_IMAGE_BYTES) return fail("A foto passa de 4 MB.", 413);
   if ((await countImages(id)) >= MAX_IMAGES_PER_VEHICLE) {
     return fail(`Limite de ${MAX_IMAGES_PER_VEHICLE} fotos por veículo.`, 409);
   }
