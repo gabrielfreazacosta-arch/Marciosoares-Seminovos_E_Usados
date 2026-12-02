@@ -1,0 +1,429 @@
+@import "tailwindcss";
+
+/* Cores medidas no vídeo do site Lovable (aproximadas). Ajuste aqui quando tiver o código original. */
+@theme {
+  --color-navy: #12395a;
+  --color-brand: #2f73a9;
+  --color-brand-soft: #e8f1f8;
+  --color-whatsapp: #1a7a4f;
+  --color-whatsapp-hover: #145f3e;
+  --color-ink: #1f2732;
+  --color-surface: #f4f5f9;
+  --color-line: #e3e5e9;
+  --color-muted: #5f6f82;
+}
+
+@theme inline {
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+body {
+  background: #ffffff;
+  color: #1f2732;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #cfe2f1;
+}
+
+/* Entrada suave dos blocos: só transform e opacity. */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal,
+  .reveal[data-visible="true"] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+/* ===== Hero: entrada escalonada ===== */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.hero-rise {
+  animation: hero-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--hero-delay, 0ms);
+}
+
+.hero-image {
+  animation: hero-zoom 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ===== Como funciona: carrinho percorre a linha ===== */
+.road-fill {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.road-car {
+  left: 0;
+  opacity: 0;
+}
+
+[data-visible="true"] .road-fill {
+  animation: road-fill 1.1s cubic-bezier(0.45, 0.05, 0.25, 1) forwards;
+  animation-delay: calc(var(--reveal-delay, 0ms) + 350ms);
+}
+
+[data-visible="true"] .road-car {
+  animation: road-car 1.1s cubic-bezier(0.45, 0.05, 0.25, 1) forwards;
+  animation-delay: calc(var(--reveal-delay, 0ms) + 350ms);
+}
+
+@keyframes road-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes road-car {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+/* ===== Perguntas frequentes ===== */
+@keyframes faq-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+details[open] > .faq-body {
+  animation: faq-in 0.25s ease-out;
+}
+
+/* ===== Botão flutuante de WhatsApp ===== */
+@keyframes wa-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.floating-wa {
+  animation: wa-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 1s backwards;
+}
+
+/* ===== Barra de progresso do catálogo ===== */
+@keyframes catalog-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+.catalog-progress {
+  animation: catalog-progress 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise,
+  .hero-image,
+  .floating-wa,
+  .catalog-progress,
+  details[open] > .faq-body {
+    animation: none;
+  }
+
+  .road-fill {
+    transform: none;
+  }
+
+  .road-car {
+    display: none;
+  }
+}
+/* ===== Assistente de vendas ===== */
+@keyframes assistant-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.assistant-msg {
+  animation: assistant-in 0.25s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant-msg {
+    animation: none;
+  }
+}
+.intro {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+}
+
+html[data-intro] .intro {
+  display: block;
+  animation: intro-end 0.01s linear 2.9s forwards;
+}
+
+@keyframes intro-end {
+  from {
+    visibility: visible;
+  }
+  to {
+    visibility: hidden;
+  }
+}
+
+.intro-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: linear-gradient(160deg, #12395a 0%, #0b2740 100%);
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.28);
+  will-change: transform;
+}
+
+.intro-door-left {
+  left: 0;
+  border-right: 2px dashed rgba(255, 255, 255, 0.35);
+  animation: intro-door-left 0.95s cubic-bezier(0.76, 0, 0.24, 1) 2s forwards;
+}
+
+.intro-door-right {
+  right: 0;
+  background: linear-gradient(200deg, #12395a 0%, #0b2740 100%);
+  animation: intro-door-right 0.95s cubic-bezier(0.76, 0, 0.24, 1) 2s forwards;
+}
+
+@keyframes intro-door-left {
+  to {
+    transform: translateX(-101%);
+  }
+}
+
+@keyframes intro-door-right {
+  to {
+    transform: translateX(101%);
+  }
+}
+
+.intro-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #ffffff;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  animation: intro-zoom 0.7s cubic-bezier(0.55, 0, 0.9, 0.4) 1.95s forwards;
+}
+
+@keyframes intro-zoom {
+  to {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+  }
+}
+
+.intro-emblem {
+  display: grid;
+  place-items: center;
+  width: 4.75rem;
+  height: 4.75rem;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #12395a;
+  animation:
+    intro-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both,
+    intro-ring 1.4s ease-out 0.5s both;
+}
+
+@keyframes intro-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes intro-ring {
+  from {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.45);
+  }
+  to {
+    box-shadow: 0 0 0 36px rgba(255, 255, 255, 0);
+  }
+}
+
+.intro-name {
+  margin-top: 1.25rem;
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(1.9rem, 6vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  animation: intro-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}
+
+.intro-accent {
+  color: #5aa0d3;
+}
+
+.intro-tagline {
+  margin-top: 0.7rem;
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(0.8rem, 2.2vw, 1rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+  animation: intro-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+}
+
+.intro-road {
+  position: relative;
+  display: block;
+  width: min(14rem, 60vw);
+  height: 0;
+  margin-top: 2rem;
+  border-top: 2px dashed rgba(255, 255, 255, 0.35);
+  animation: intro-rise 0.5s ease-out 0.7s both;
+}
+
+.intro-road-fill {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #5aa0d3;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: intro-road-fill 1.1s cubic-bezier(0.45, 0.05, 0.25, 1) 0.8s forwards;
+}
+
+.intro-car {
+  position: absolute;
+  top: -13px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 9999px;
+  background: #5aa0d3;
+  color: #ffffff;
+  transform: translateX(-100%);
+  animation: intro-car 1.1s cubic-bezier(0.45, 0.05, 0.25, 1) 0.8s forwards;
+}
+
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes intro-road-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes intro-car {
+  to {
+    left: 100%;
+    transform: translateX(0);
+  }
+}
+
+html[data-intro] .hero-rise {
+  animation-delay: calc(var(--hero-delay, 0ms) + 2.3s);
+}
+
+html[data-intro] .hero-image {
+  animation-delay: 2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none !important;
+  }
+}

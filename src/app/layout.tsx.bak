@@ -1,0 +1,68 @@
+import type { Metadata, Viewport } from "next";
+import { Manrope, Plus_Jakarta_Sans } from "next/font/google";
+import { Footer } from "@/components/footer";
+import { Header } from "@/components/header";
+import { HideOnAdmin } from "@/components/hide-on-admin";
+import { FloatingWhatsApp } from "@/components/floating-whatsapp";
+import { AssistantWidget } from "@/components/assistant/assistant-widget";
+import "./globals.css";
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: "Marcio Cars | Seminovos e usados em Salvador",
+    template: "%s | Marcio Cars",
+  },
+  description:
+    "Revenda independente de veículos seminovos e usados em Salvador, Bahia. Atendimento direto com Marcio Soares.",
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "Marcio Cars",
+    title: "Marcio Cars | Seminovos e usados em Salvador",
+    description:
+      "Encontre veículos selecionados, confira todos os detalhes e negocie diretamente com a Marcio Cars.",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#12395a",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="pt-BR" className={`${manrope.variable} ${jakarta.variable}`}>
+      <body className="flex min-h-screen flex-col font-sans">
+        <noscript>
+          <style>{".reveal{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
+        <a
+          href="#conteudo"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-navy focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        >
+          Ir para o conteúdo
+        </a>
+        <HideOnAdmin><Header /></HideOnAdmin>
+        <main id="conteudo" className="flex-1">
+          {children}
+        </main>
+        <HideOnAdmin><Footer /></HideOnAdmin>
+        <FloatingWhatsApp />
+        {process.env.ASSISTANT_ENABLED !== "false" ? <AssistantWidget /> : null}
+      </body>
+    </html>
+  );
+}
